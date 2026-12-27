@@ -1,0 +1,12 @@
+---
+import Glyph from "./Glyph.astro";
+import { pages } from "../data/apps";
+
+interface Props {
+  name: string;
+}
+
+const app = pages.flat().find((app) => app?.name === Astro.props.name)!;
+---
+
+<span class:list={["icon", `f-${app.family}`]}><Glyph name={app.glyph} /></span>

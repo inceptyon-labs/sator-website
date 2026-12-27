@@ -1,0 +1,208 @@
+---
+import Glyph from "./Glyph.astro";
+import { columns, crooked, pages, rows } from "../data/apps";
+import { inFolders, startLayout } from "../scripts/layout";
+
+interface Props {
+  /** "hero" has names, and can be dragged and sorted. "review" is a small copy. */
+  kind: "hero" | "review";
+}
+
+const { kind } = Astro.props;
+const isHero = kind === "hero";
+const folders = inFolders(startLayout(2)).folders!;
+/** The empty spot under the crooked app. */
+const below = pages[0].findIndex((app) => app?.name === crooked) + columns;
+const place = (cell: number) => `--c:${cell % columns};--r:${Math.floor(cell / columns)}`;
+---
+
+<div class:list={["stage", kind]} data-stage={kind} role={isHero ? "group" : "img"} aria-label={isHero ? "A made-up Home Screen" : "A small picture of the made-up Home Screen"}>
+  {pages.map((page, index) => (
+    <div class="page" data-page style={`--rows:${rows}`}>
+      {index === 0 && folders.map((folder, cell) => {
+        const Tag = isHero ? "button" : "div";
+        return (
+          <Tag class="folder" type={isHero ? "button" : undefined} disabled={isHero ? true : undefined} data-folder={cell} style={place(cell)}>
+            <span class="folder-icon" />
+            {isHero && <span class="name" data-label>{folder.name}</span>}
+          </Tag>
+        );
+      })}
+      {isHero && index === 0 && (
+        <div class="panel" data-panel>
+          <p data-panel-name></p>
+          <button type="button" data-close>Close</button>
+        </div>
+      )}
+      {isHero && index === 0 && (
+        <p class="try" style={place(below)} aria-hidden="true"><span class="mouse">Drag me</span><span class="touch">Hold, then<br />drag me</span></p>
+      )}
+      {page.map((app, cell) => app && (
+        <div
+          class:list={["app", { crooked: app.name === crooked }]}
+          data-app={app.name}
+          data-cell={index * columns * rows + cell}
+          style={place(cell)}
+          role={isHero ? "button" : undefined}
+        >
+          <span class:list={["icon", `f-${app.family}`]} data-icon>{isHero && <Glyph name={app.glyph} />}</span>
+          {isHero && <span class="name">{app.name}</span>}
+        </div>
+      ))}
+    </div>
+  ))}
+</div>
+
+<style>
+  .stage { position: relative; display: grid; --edge: .55rem; padding: var(--edge); gap: calc(2 * var(--edge) + clamp(.6rem, 1.2vw, 1.1rem)); }
+  .page {
+    position: relative;
+    container-type: inline-size;
+  }
+  .page::before {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--edge));
+    border-radius: 11% / 7.6%;
+    background: var(--green-pale);
+    border: 2px dashed transparent;
+    background-clip: border-box;
+    transition: background-color .35s, border-color .35s;
+  }
+  [data-in-folders] .page + .page::before { background-color: transparent; border-color: rgb(171 208 188 / .55); }
+  .app, .folder {
+    position: absolute;
+    left: calc(var(--c) * 25%);
+    top: calc(var(--r) * 100% / var(--rows));
+    width: 25%;
+    height: calc(100% / var(--rows));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 1;
+  }
+  .icon, .folder-icon { width: 62%; margin-top: 11%; flex: none; }
+  .app { transform-origin: 50% calc(11% * 1 + 31cqi * .25); }
+  .folder { z-index: 0; opacity: 0; }
+  .folder-icon { aspect-ratio: 1; border-radius: 24%; background: rgb(6 48 33 / .28); }
+  .folder[data-shown] { opacity: 1; transition: opacity .3s .12s; }
+
+  .hero .page { aspect-ratio: 4 / 6.2; }
+  .hero .app { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .hero .app:focus-visible { outline: none; }
+  .hero .app:focus-visible .icon { outline: 3px solid #121317; outline-offset: 3px; }
+  .hero[data-live]:not([data-in-folders]) .app { cursor: grab; }
+  .hero .app[data-held] { cursor: grabbing; }
+  .hero .icon { transition: scale .18s; }
+  @media (hover: hover) { .hero[data-live]:not([data-in-folders]) .app:not([data-held]):hover .icon { scale: 1.07; } }
+
+  .try {
+    position: absolute;
+    left: calc((var(--c) + .52) * 25%);
+    top: calc((var(--r) + .12) * 100% / var(--rows));
+    translate: -50% 0;
+    transform-origin: 50% -.4em;
+    z-index: 3;
+    white-space: nowrap;
+    padding: .5em .75em .55em;
+    border-radius: .65em;
+    background: #ffd02e;
+    color: #121317;
+    box-shadow: 0 .5rem 1.1rem -.2rem rgb(4 40 27 / .55), 0 0 0 2px #121317;
+    font-size: clamp(1.05rem, 6.4cqi, 1.6rem);
+    font-weight: 720;
+    line-height: 1.05;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .15s;
+  }
+  .try::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: calc(-.36em - 2px);
+    width: .72em;
+    height: .72em;
+    border: solid #121317;
+    border-width: 2px 0 0 2px;
+    border-radius: .12em 0 0;
+    background: inherit;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .touch { display: none; }
+  @media (pointer: coarse) { .touch { display: inline; } .mouse { display: none; } }
+  [data-inviting="now"] .try { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    /* All of them for a second, as when an iPhone's Home Screen can be edited. Then only the crooked one. */
+    [data-inviting="now"] .app .icon { animation: wobble .13s .5s 8 alternate ease-in-out; }
+    [data-inviting="now"] .app:nth-child(odd) .icon { animation-direction: alternate-reverse; animation-delay: .54s; }
+    [data-inviting="now"] .app.crooked .icon { animation: jiggle 2.3s .5s 2; }
+    [data-inviting="now"] .try { animation: pop .45s 1.5s backwards cubic-bezier(.3, 1.7, .5, 1), nudge .7s 2.2s 4 ease-in-out; }
+  }
+  @keyframes wobble {
+    from { rotate: -2.5deg; }
+    to { rotate: 2.5deg; }
+  }
+  @keyframes pop {
+    from { opacity: 0; scale: .3; }
+  }
+  @keyframes nudge {
+    50% { translate: -50% .4rem; }
+  }
+  @keyframes jiggle {
+    0%, 44%, 100% { rotate: 0deg; }
+    4%, 12%, 20%, 28%, 36% { rotate: -5deg; }
+    8%, 16%, 24%, 32%, 40% { rotate: 5deg; }
+  }
+  .hero .app[data-held] .icon { box-shadow: 0 .8rem 1.4rem -.3rem rgb(0 0 0 / .45); }
+  .name {
+    margin-top: 5%;
+    font-size: clamp(.64rem, 3.35cqi, .84rem);
+    font-weight: 560;
+    line-height: 1.2;
+    color: #0d1f17;
+    transition: opacity .2s;
+  }
+  [data-in-folders] .app:not([data-open]) .name { opacity: 0; }
+  [data-in-folders] .app:not([data-open]) { pointer-events: none; }
+  .folder:enabled { cursor: pointer; }
+  .folder:focus-visible { outline: none; }
+  .folder:focus-visible .folder-icon { outline: 3px solid #121317; outline-offset: 3px; }
+
+  .panel {
+    position: absolute;
+    inset: 13% 3% 15%;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border-radius: 9% / 8.4%;
+    background: #d9ebe0;
+    color: #0d1f17;
+    visibility: hidden;
+    opacity: 0;
+  }
+  .panel[data-shown] { visibility: visible; opacity: 1; transition: opacity .25s; }
+  .panel p { font-family: "Jost", system-ui, sans-serif; font-size: 1.5rem; }
+  .panel button { padding: .5rem 1.2rem; border-radius: .8rem; background: #0d1f17; color: #eef7f1; font-weight: 600; font-size: .92rem; cursor: pointer; }
+  .panel button:focus-visible { outline-color: #0d1f17; }
+
+  .crooked { transform: translate(7%, -6%) rotate(11deg); z-index: 2; }
+
+  .review { --edge: .3rem; }
+  .review .page { aspect-ratio: 4 / 6; }
+  .review .icon { width: 74%; margin-top: 13%; }
+  .review .folder-icon { width: 74%; margin-top: 13%; }
+
+  /* The second page needs room. */
+  .page + .page { display: none; }
+  .hero .page { width: 100%; max-width: 24rem; margin-inline: auto; }
+  @media (width >= 64rem) {
+    .stage { grid-template-columns: 1fr 1fr; }
+    .page + .page { display: block; }
+    .hero .page { max-width: none; }
+  }
+</style>

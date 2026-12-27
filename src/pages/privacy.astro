@@ -1,0 +1,104 @@
+---
+import Base from "../layouts/Base.astro";
+import { links } from "../data/links";
+
+const requests = [
+  {
+    what: "Update check",
+    when: "Once a day",
+    sent: "A request for the list of updates. When you install one, a request for the download.",
+    to: "GitHub",
+  },
+  {
+    what: "Activating a license",
+    when: "When you activate or deactivate a Mac",
+    sent: "Your license key. Activating also sends your Mac's name, so you can tell your Macs apart.",
+    to: "Polar",
+  },
+  {
+    what: "License check",
+    when: "When Sator opens and once a day, if you have a license",
+    sent: "Your license key and this Mac's activation number.",
+    to: "Polar",
+  },
+  {
+    what: "App Store categories",
+    when: "When something you use needs them, such as sorting or filing apps by category",
+    sent: "The ids of the apps it needs a category for, and your region. Sator keeps the answers, so it asks about each app once.",
+    to: "Apple",
+  },
+];
+---
+
+<Base title="Sator privacy" description="What Sator reads, what stays on your Mac, and every request it makes.">
+  <div class="page-head frame">
+    <h1>Privacy</h1>
+    <p class="lede muted">Your layouts stay on your Mac. Sator has no account, no analytics and no crash reports. This page lists everything it sends.</p>
+  </div>
+
+  <div class="frame">
+    <h2 id="requests">What Sator sends</h2>
+    <table>
+      <thead><tr><th scope="col">What</th><th scope="col">When</th><th scope="col">What is sent</th><th scope="col">To</th></tr></thead>
+      <tbody>
+        {requests.map(({ what, when, sent, to }) => (
+          <tr>
+            <th scope="row">{what}</th>
+            <td data-label="When">{when}</td>
+            <td data-label="What is sent">{sent}</td>
+            <td data-label="To">{to}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="muted note">Like any web request, these show your IP address to whoever answers. A copy of Sator you build yourself makes only the last one.</p>
+
+    <div class="prose">
+      <h2>What Sator reads</h2>
+      <p>From your iPhone or iPad: its name and iOS version, the Home Screen layout, the list of installed apps and their icons, and a picture of the first page. That picture includes whatever your widgets show.</p>
+      <p>If you sort by most used, or ask about the apps you use, Sator reads the app history that iCloud keeps on your Mac. macOS blocks this until you turn on Full Disk Access. Sator uses the history while it arranges, then forgets it. It isn't saved, sent or shown to AI clients.</p>
+      <p>Sator doesn't read your photos, messages, contacts or files.</p>
+
+      <h2>What stays on your Mac</h2>
+      <ul>
+        <li>Layouts, their history and your drafts, in <code>~/Library/Application Support/Sator</code></li>
+        <li>Icons, first-page pictures and App Store categories, in <code>~/Library/Caches/com.inceptyon.sator</code></li>
+        <li>The keys for pairing over Wi-Fi, and your license with the email address Polar has for it, in your Keychain</li>
+      </ul>
+      <p>If you turn on the nightly export, copies of your layouts also go to the folder you choose.</p>
+
+      <h2>AI</h2>
+      <p>Requests you type in Sator are handled by Apple Intelligence on your Mac.</p>
+      <p>AI clients such as Claude and Codex can't connect until you turn on <strong>Allow AI clients</strong>. After that, a client can read your Home Screens, their history, your apps and their icons. It sends what it reads to its own AI provider, under your account there.</p>
+
+      <h2>Buying a license</h2>
+      <p>Polar sells the license and handles the payment. We can see your name, email address and purchase there, and never your card number. <a href="https://polar.sh/legal/privacy">Polar's privacy policy</a> covers what it keeps.</p>
+
+      <h2>This website</h2>
+      <p>It sets no cookies and has no analytics. Cloudflare hosts it and handles each request, including your IP address.</p>
+
+      <h2>Questions</h2>
+      <p>Write to <a href={`mailto:${links.email}?subject=Sator%20privacy`}>{links.email}</a>. If you email us, we keep your message to answer it, and delete it if you ask. You can also check all of this in <a href={links.repo}>Sator's source code</a>.</p>
+      <p class="muted">Sator is made by Inceptyon Labs LLC in Florida. Last changed December 27, 2026.</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .frame { max-width: calc(84rem + 2 * var(--side)); margin-inline: auto; padding-inline: var(--side); }
+  h2 { font-size: clamp(1.6rem, 1.2rem + 1.3vw, 2.25rem); }
+  table { width: 100%; margin-top: 1.5rem; border-collapse: collapse; text-align: left; }
+  thead th { padding: .6rem 1.5rem .6rem 0; font-weight: 500; color: var(--muted); }
+  tbody th, td { padding: 1rem 1.5rem 1rem 0; border-top: 1px solid var(--line); vertical-align: top; }
+  tbody th { width: 20%; font-weight: 640; }
+  td:nth-child(2) { width: 27%; }
+  .note { margin: 1rem 0 3.5rem; max-width: 44rem; }
+  @media (width < 48rem) {
+    thead { position: absolute; clip-path: inset(50%); }
+    tr, tbody th, td { display: block; width: auto; }
+    tr { border-top: 1px solid var(--line); padding: 1.1rem 0; }
+    tbody th, td { border: 0; padding: .15rem 0; }
+    td:nth-child(2) { width: auto; }
+    td::before { content: attr(data-label) ": "; color: var(--muted); }
+  }
+</style>

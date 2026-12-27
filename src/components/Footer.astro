@@ -1,0 +1,37 @@
+---
+import { links } from "../data/links";
+
+const groups = [
+  { name: "Sator", items: [["Features", "/features/"], ["Price", "/#price"], ["Download", links.dmg], ["Changelog", links.changelog]] },
+  { name: "Help", items: [["Support", "/support/"], ["Privacy", "/privacy/"], ["Manage your license", links.portal], ["Report a security problem", links.security]] },
+  { name: "Source", items: [["GitHub", links.repo], ["Build it yourself", links.build], ["Inceptyon Labs", links.company]] },
+];
+---
+
+<footer class="plain">
+  <div class="wrap groups">
+    <p class="muted small">
+      © 2026 Inceptyon Labs LLC. The source code is under the AGPL-3.0.
+      iPhone, iPad and Mac are trademarks of Apple Inc. Sator isn't made or endorsed by Apple.
+    </p>
+    {groups.map(({ name, items }) => (
+      <nav aria-label={name}>
+        <h2>{name}</h2>
+        <ul>{items.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+      </nav>
+    ))}
+  </div>
+</footer>
+
+<style>
+  footer { padding-block: clamp(3.5rem, 7vw, 6rem) 3rem; }
+  .groups { display: grid; gap: 2.5rem 2rem; grid-template-columns: 1fr 1fr; }
+  h2 { font-size: 1.2rem; font-weight: 520; margin-bottom: .6rem; }
+  li a { display: inline-block; padding: .28rem 0; color: var(--muted); }
+  li a:hover { color: var(--text); text-decoration: underline; text-underline-offset: .25em; }
+  p { grid-column: 1 / -1; order: 1; max-width: 26rem; }
+  @media (width >= 56rem) {
+    .groups { grid-template-columns: 5fr 2fr 3fr 2fr; }
+    p { grid-column: auto; order: 0; }
+  }
+</style>

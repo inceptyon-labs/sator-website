@@ -1,0 +1,126 @@
+---
+import Base from "../layouts/Base.astro";
+import { links } from "../data/links";
+
+const topics = [
+  ["not-listed", "My iPhone or iPad isn't listed"],
+  ["locked", "Sator can't read it"],
+  ["wifi", "It disappears or won't connect on Wi-Fi"],
+  ["proof", "“Couldn't prove it's the one this Mac trusts”"],
+  ["most-used", "Sorting by most used doesn't work"],
+  ["wrong-layout", "The layout came out wrong"],
+  ["widgets", "A widget lost its settings"],
+  ["focus", "My Focus shows the wrong pages"],
+  ["mcp", "My AI client can't connect"],
+  ["key", "My license key doesn't work"],
+  ["macs", "I've used all 3 Macs"],
+  ["refund", "I want a refund"],
+  ["remove", "How do I remove Sator?"],
+];
+---
+
+<Base title="Sator support" description="Fixes for common problems with Sator, and how to reach a person.">
+  <div class="page-head frame">
+    <h1>Get help</h1>
+    <p class="lede muted">If your problem isn't here, write to <a class="link" href={`mailto:${links.email}?subject=Sator`}>{links.email}</a>.</p>
+  </div>
+
+  <div class="frame body">
+    <nav aria-label="Problems">
+      <ul>{topics.map(([id, name]) => <li><a href={`#${id}`}>{name}</a></li>)}</ul>
+    </nav>
+
+    <div class="prose">
+      <h2>Connecting</h2>
+
+      <h3 id="not-listed">My iPhone or iPad isn't listed</h3>
+      <ol>
+        <li>Connect it with a cable. Wi-Fi works only after you've paired it once.</li>
+        <li>Unlock it, and tap <strong>Trust</strong> if it asks.</li>
+        <li>Check that Finder lists it too. If Finder doesn't, try another cable or port.</li>
+      </ol>
+      <p>Sator needs iOS or iPadOS 17 or later.</p>
+
+      <h3 id="locked">Sator can't read it</h3>
+      <p>If the device has restarted, unlock it once. After that, Sator can read it while it's locked. If it still can't, keep the device unlocked and choose <strong>Read Now</strong>.</p>
+
+      <h3 id="wifi">It disappears or won't connect on Wi-Fi</h3>
+      <ol>
+        <li>Connect the cable once and choose <strong>Pair for Wi-Fi</strong> in Sator's menu.</li>
+        <li>Put the device and the Mac on the same network. Guest networks often keep devices apart.</li>
+        <li>On the Mac, open System Settings ▸ Privacy & Security ▸ Local Network and turn on Sator.</li>
+        <li>Unlock the device. A sleeping iPhone can stop answering.</li>
+      </ol>
+      <p>The cable always works, and it's the surest way to apply a large change.</p>
+
+      <h3 id="proof">“Couldn't prove it's the one this Mac trusts”</h3>
+      <p>Sator stops when it can't be sure which device is answering. This also happens after you erase or restore a device.</p>
+      <ul>
+        <li>On Wi-Fi, connect the cable and pair it again.</li>
+        <li>On the cable, open Settings ▸ General ▸ Transfer or Reset on the device, and reset <strong>Location & Privacy</strong>. Connect the cable again and tap <strong>Trust</strong>.</li>
+      </ul>
+
+      <h2>Arranging</h2>
+
+      <h3 id="most-used">Sorting by most used doesn't work</h3>
+      <p>Your app history reaches the Mac through iCloud. Sator can read it only when all of this is true:</p>
+      <ul>
+        <li>The Mac and the device use the same Apple Account.</li>
+        <li>Siri is turned on in iCloud settings on both.</li>
+        <li>Sator is turned on in System Settings ▸ Privacy & Security ▸ Full Disk Access. Quit Sator and open it again after you change this.</li>
+      </ul>
+      <p>After an iOS update, it can take a few days before Sator can tell which history belongs to your iPhone.</p>
+
+      <h3 id="wrong-layout">The layout came out wrong</h3>
+      <p>Undo your last apply. It puts the layout from before back on the device, and it's free. For anything older, open that layout in the history and restore it, which needs a license.</p>
+      <p>On an iPad, gaps between apps close when you apply. Sator can't keep them there yet.</p>
+
+      <h3 id="widgets">A widget lost its settings</h3>
+      <p>iOS can reset a widget that moved or changed size. On the device, touch and hold the widget and choose <strong>Edit Widget</strong>.</p>
+
+      <h3 id="focus">My Focus shows the wrong pages</h3>
+      <p>After you apply, a Focus can lose the pages you chose for it. On the device, open Settings ▸ Focus, pick the Focus, and choose its Home Screen pages again.</p>
+
+      <h3 id="mcp">My AI client can't connect</h3>
+      <ol>
+        <li>In Sator, open Settings and turn on <strong>Allow AI clients</strong>.</li>
+        <li>Check that Sator is in your Applications folder. The command you added points there.</li>
+        <li>Restart the client.</li>
+      </ol>
+
+      <h2>Your license</h2>
+
+      <h3 id="key">My license key doesn't work</h3>
+      <p>Copy the whole key from the email Polar sent you and paste it in Settings ▸ License. The Mac has to be online while you activate it. If you've lost the email, sign in to <a href={links.portal}>your purchases at Polar</a> with the address you used to buy it.</p>
+
+      <h3 id="macs">I've used all 3 Macs</h3>
+      <p>On a Mac you don't use anymore, open Settings ▸ License and deactivate it. If you no longer have that Mac, take it off at <a href={links.portal}>Polar</a>.</p>
+
+      <h3 id="refund">I want a refund</h3>
+      <p>Write to <a href={`mailto:${links.email}?subject=Sator%20refund`}>{links.email}</a> within 14 days of buying it, from the address you used. The free features keep working.</p>
+
+      <h2>Everything else</h2>
+
+      <h3 id="remove">How do I remove Sator?</h3>
+      <p>Quit it and move it from Applications to the Trash. If you installed it with Homebrew, run <code>brew uninstall --cask sator</code>. Your layouts stay in <code>~/Library/Application Support/Sator</code> until you delete that folder. The device keeps the layout it has.</p>
+
+      <h3 id="write">Writing to support</h3>
+      <p>Say what you did, what you expected, and what happened. Add your versions of Sator, macOS and iOS, and whether you used the cable or Wi-Fi. A screenshot helps, but it shows which apps you have. Don't send your license key.</p>
+      <p>If you use GitHub, you can <a href={links.issues}>open an issue</a> instead. Issues are public. Report a security problem <a href={links.security}>privately</a>.</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .frame { max-width: calc(84rem + 2 * var(--side)); margin-inline: auto; padding-inline: var(--side); }
+  .body { display: grid; gap: 3rem 5rem; }
+  nav ul { display: grid; gap: .1rem; }
+  nav a { display: block; padding: .4rem 0; color: var(--muted); line-height: 1.35; }
+  nav a:hover { color: var(--text); text-decoration: underline; text-underline-offset: .25em; }
+  .prose :global(h3) { scroll-margin-top: 1.5rem; }
+  .prose h3:target { text-decoration: underline; text-decoration-color: var(--vermilion); text-decoration-thickness: 3px; text-underline-offset: .25em; }
+  @media (width >= 64rem) {
+    .body { grid-template-columns: 4fr 8fr; }
+    nav { position: sticky; top: 1.5rem; align-self: start; }
+  }
+</style>

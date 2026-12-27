@@ -1,0 +1,151 @@
+---
+import Base from "../layouts/Base.astro";
+import AppIcon from "../components/AppIcon.astro";
+import { links } from "../data/links";
+
+const groups = [
+  {
+    name: "Wi-Fi or cable",
+    app: "Harbor",
+    items: [
+      ["Wi-Fi", "Pair once with the cable. After that, Sator reads the device, applies layouts and restores them over your own network."],
+      ["While it's locked", "Sator can read a locked device over Wi-Fi, so its history keeps up by itself. After a restart, unlock the device once."],
+      ["Cable", "Plug in, tap Trust on the device, and Sator reads it."],
+      ["Finder's Wi-Fi sync", "Works too, if you already use “Show this iPhone when on Wi-Fi”."],
+      ["Only your devices", "Each time, Sator checks that the device answering is the one you paired."],
+    ],
+  },
+  {
+    name: "Move things",
+    app: "Quill",
+    items: [
+      ["Drag and drop", "Move apps, folders, widgets and whole pages. Select several and move them together, or use the arrow keys."],
+      ["Folders", "Drop one app on another to make a folder. Rename folders, or take them all apart in one step."],
+      ["Widgets", "Move a widget, or make it small, medium or large if it comes in that size."],
+      ["Gaps", "Drop an app on an empty spot, and it stays there. iPhone only."],
+      ["App Library", "Search the apps that aren't on a page, and place them."],
+      ["Parking", "A tray for apps you haven't found a place for. Apps still there when you apply go to the App Library."],
+      ["Undo", "Take back any edit. If you quit in the middle, Sator offers to keep your draft."],
+    ],
+  },
+  {
+    name: "Sort and tidy",
+    app: "Mosaic",
+    items: [
+      ["Four orders", "Sort by name, color, App Store category or most used, on each page or across all of them."],
+      ["In your own words", "Ask for “most used apps on the first 2 pages and the rest in folders”. Apple Intelligence makes the draft on your Mac."],
+      ["Folders made for you", "Group apps by App Store category, or let Apple Intelligence group and name them."],
+      ["Quick clear-outs", "Close gaps, drop empty pages, move offloaded apps to the App Library, or keep only page 1."],
+    ],
+  },
+  {
+    name: "Check and apply",
+    app: "Dovetail",
+    items: [
+      ["Every change listed", "See what moved, arrived and left before anything is sent."],
+      ["Saved first", "Sator saves the layout on the device before it writes a new one."],
+      ["Checked after", "It reads the new layout back. If that isn't what was sent, it writes the old one back."],
+      ["Undo the last apply", "Free, even without a license."],
+    ],
+  },
+  {
+    name: "Keep a history",
+    app: "Almanac",
+    items: [
+      ["A copy of every change", "Sator checks connected devices every 30 minutes, or as often as you choose, and keeps a copy when the layout changed."],
+      ["What's different", "Each copy is marked with what changed since the one before."],
+      ["Restore", "Put an earlier layout back, with the same checks as any other apply."],
+      ["Export and import", "Save a layout as a file. Sator can also export every device's layout each night, to a folder you pick."],
+    ],
+  },
+  {
+    name: "File new apps",
+    app: "Sprout",
+    items: [
+      ["A list of what's new", "The menu bar icon shows a mark when apps arrive, and the menu lists them."],
+      ["Your rules", "Send an app, or a whole App Store category, to a folder, a page or the App Library."],
+      ["File New Apps", "Drafts a place for all of them at once, for you to check and apply."],
+    ],
+  },
+  {
+    name: "Delete apps",
+    app: "Ember",
+    items: [
+      ["To Delete", "Put apps in the tray as you work. They're deleted when you apply, after Sator asks once more."],
+      ["Least used", "Ask for “delete my 20 least used apps”, and see how often you opened each one before you decide. iPhone only."],
+      ["Data goes too", "Deleting an app deletes its data from the device. Sator can't bring that back."],
+    ],
+  },
+  {
+    name: "AI clients",
+    app: "Orbit",
+    items: [
+      ["Read and draft", "Claude, Codex and other MCP clients on your Mac can read your Home Screens and their history, and edit a draft."],
+      ["Never apply", "A client can open the list of changes. Only you can apply them, in Sator's window."],
+      ["Off to start with", "Nothing can connect until you turn on Allow AI clients in Settings."],
+    ],
+  },
+];
+
+const limits = [
+  "It needs a Mac with Apple silicon on macOS 26 or later, and iOS or iPadOS 17 or later.",
+  "On an iPad, gaps between apps close when you apply, and Sator can't pick apps to delete by use.",
+  "What a widget shows can only be changed on the device. A widget you move or resize can lose its settings.",
+  "Apps that come with iOS can only be deleted on the device.",
+  "If a Focus shows chosen Home Screen pages, choose them again on the device after you apply.",
+  "A layout only goes back to the device it was read from.",
+  "Sorting by use needs Full Disk Access, and Siri turned on in iCloud settings on both devices.",
+  "Requests in your own words need Apple Intelligence turned on for your Mac.",
+  "Apple doesn't document the services Sator uses, so an iOS update can stop it working until Sator is updated.",
+];
+---
+
+<Base title="Sator features" description="Everything Sator does with an iPhone or iPad Home Screen, over Wi-Fi or a cable, and what it can't do.">
+  <div class="page-head wrap-head">
+    <h1>What Sator does</h1>
+    <p class="lede muted">Reading, sorting, drafts and history are free. Putting a layout on the device, restoring one and deleting apps need a <a class="link" href="/#price">license</a>.</p>
+  </div>
+
+  <div class="groups">
+    {groups.map(({ name, app, items }) => (
+      <section>
+        <div class="name"><AppIcon name={app} /><h2>{name}</h2></div>
+        <dl>
+          {items.map(([term, text]) => <div><dt>{term}</dt><dd>{text}</dd></div>)}
+        </dl>
+      </section>
+    ))}
+  </div>
+
+  <section class="block-tile block-ivory limits">
+    <h2>What it can't do</h2>
+    <ul>{limits.map((limit) => <li>{limit}</li>)}</ul>
+  </section>
+
+  <section class="end">
+    <a class="button" href={links.dmg}>Download for Mac</a>
+    <a class="link" href="/support/">Get help</a>
+  </section>
+</Base>
+
+<style>
+  .groups { padding: 0 var(--side) clamp(4rem, 8vw, 7rem); }
+  .groups section { max-width: 84rem; margin-inline: auto; padding: clamp(2.25rem, 4.5vw, 4rem) 0; border-top: 1px solid var(--line); display: grid; gap: 1.75rem 3rem; }
+  .wrap-head { max-width: calc(84rem + 2 * var(--side)); margin-inline: auto; }
+  .name { display: flex; align-items: center; gap: 1rem; align-self: start; }
+  .name :global(.icon) { width: 3.4rem; flex: none; }
+  .name h2 { font-size: clamp(1.7rem, 1.3rem + 1.4vw, 2.5rem); }
+  dl { display: grid; gap: 1.5rem 3rem; }
+  dt { font-weight: 640; }
+  dd { color: var(--muted); max-width: 32rem; }
+  @media (width >= 44rem) { dl { grid-template-columns: 1fr 1fr; } }
+  @media (width >= 64rem) {
+    .groups section { grid-template-columns: 4fr 8fr; }
+    .name { position: sticky; top: 1.5rem; }
+  }
+  .limits { display: grid; gap: 1.75rem 4rem; }
+  .limits ul { display: grid; }
+  .limits li { padding: .8rem 0; border-top: 1px solid var(--line); max-width: 46rem; }
+  @media (width >= 64rem) { .limits { grid-template-columns: 4fr 8fr; } }
+  .end { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 1rem 2rem; padding: clamp(3.5rem, 7vw, 6rem) var(--side) 0; }
+</style>

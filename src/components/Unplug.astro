@@ -1,0 +1,133 @@
+---
+import Glyph from "./Glyph.astro";
+import { apps, startLayout } from "../scripts/layout";
+
+const { cells } = startLayout(2);
+const pages = [cells.slice(0, 24), cells.slice(24)];
+const family = (name: string | null) => (name ? `icon f-${apps.get(name)!.family}` : undefined);
+---
+
+<div class="desk" data-unplug>
+  <div class="mac" aria-hidden="true">
+    <div class="screen">
+      {pages.map((page) => <div class="page">{page.map((name) => <span class={family(name)} />)}</div>)}
+    </div>
+    <div class="base"></div>
+  </div>
+
+  <div class="words"><slot /></div>
+
+  <div class="run" aria-hidden="true"><div class="cable"></div></div>
+
+  <div class="held" aria-hidden="true">
+    <p class="by">
+      <span class="wifi"><Glyph name="wifi-high" weight="bold" />Wi-Fi</span>
+      <span class="wired"><Glyph name="plug" />Cable</span>
+    </p>
+    <div class="phone"><div class="page">{pages[0].map((name) => <span class={family(name)} />)}</div></div>
+  </div>
+</div>
+
+<script>
+  import { inView } from "motion";
+
+  const desk = document.querySelector<HTMLElement>("[data-unplug]")!;
+  const held = desk.querySelector<HTMLElement>(".held")!;
+  // It starts plugged in, and comes unplugged once it's in view.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && held.getBoundingClientRect().top > innerHeight) {
+    desk.dataset.plugged = "";
+    inView(held, () => { setTimeout(() => delete desk.dataset.plugged, 500); }, { amount: 0.8 });
+  }
+</script>
+
+<style>
+  .desk {
+    --phone: 25vw;
+    --body: #17191d;
+    --port: 2.4rem;
+    display: grid;
+    grid-template: "words words words" auto "mac gap phone" auto / minmax(0, 6fr) minmax(0, 3fr) var(--phone);
+    row-gap: 2.5rem;
+    align-items: end;
+  }
+  @media (prefers-color-scheme: dark) { .desk { --body: #3b3f48; } }
+
+  .words { grid-area: words; }
+  .mac { grid-area: mac; }
+  .screen {
+    margin-inline: 6%;
+    aspect-ratio: 16 / 10.4;
+    border: clamp(.3rem, .6vw, .55rem) solid var(--body);
+    border-bottom-width: clamp(.4rem, .8vw, .75rem);
+    border-radius: clamp(.6rem, 1.2vw, 1.1rem) clamp(.6rem, 1.2vw, 1.1rem) 0 0;
+    background: var(--green-pale);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9%;
+  }
+  .screen .page { width: 34%; }
+  .base { height: clamp(.5rem, 1vw, .9rem); border-radius: .15rem .15rem .9rem .9rem; background: var(--body); box-shadow: inset 0 1px 0 rgb(255 255 255 / .22); }
+
+  .page { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(.14rem, .5vw, .45rem); }
+  .page span { aspect-ratio: 1; }
+
+  .held { grid-area: phone; position: relative; z-index: 1; margin-bottom: var(--port); transform: translateY(-1.4rem); transition: transform .55s cubic-bezier(.3, 1.45, .5, 1); }
+  .phone {
+    aspect-ratio: 9 / 18.6;
+    padding: 17% 9% 0;
+    border: clamp(.25rem, .55vw, .5rem) solid var(--body);
+    border-radius: 17% / 8.2%;
+    background: var(--green-pale);
+  }
+  .phone .page { gap: clamp(.2rem, .75vw, .68rem); }
+
+  .by { display: grid; justify-items: center; margin-bottom: .6rem; font-weight: 600; line-height: 1; }
+  .by span { grid-area: 1 / 1; display: flex; align-items: center; gap: .4rem; transition: opacity .25s .2s; }
+  .by :global(svg) { width: 1.5rem; height: 1.5rem; fill: currentColor; }
+  .wired { opacity: 0; }
+
+  .run { grid-column: 2 / 4; grid-row: 2; height: calc(var(--port) + .9rem); margin: 0 calc(var(--phone) / 2 - .6rem) .15rem 0; overflow: clip; position: relative; }
+  .cable {
+    position: absolute;
+    inset: .9rem .5rem 0 0;
+    border: solid var(--muted);
+    border-width: 0 .28rem .28rem 0;
+    border-bottom-right-radius: 1.2rem;
+    transform: translateX(-72%);
+    transition: transform .7s .12s cubic-bezier(.25, 1.1, .4, 1);
+  }
+  .cable::after {
+    content: "";
+    position: absolute;
+    right: -.58rem;
+    top: -.35rem;
+    width: .9rem;
+    height: 1.15rem;
+    border-radius: .22rem;
+    background: var(--muted);
+  }
+  .cable::before {
+    content: "";
+    position: absolute;
+    right: -.36rem;
+    top: -.75rem;
+    width: .46rem;
+    height: .5rem;
+    border-radius: .1rem .1rem 0 0;
+    background: var(--muted);
+  }
+
+  [data-plugged] :is(.held, .cable) { transform: none; }
+  [data-plugged] .wired { opacity: 1; }
+  [data-plugged] .wifi { opacity: 0; }
+
+  @media (width >= 64rem) {
+    .desk {
+      --phone: clamp(9.5rem, 14.5vw, 13.5rem);
+      grid-template: "mac words phone" auto / minmax(0, 6fr) minmax(0, 6fr) var(--phone);
+    }
+    .words { align-self: center; padding: 0 clamp(2rem, 4.5vw, 5rem) 5rem; }
+    .run { grid-row: 1; }
+  }
+</style>

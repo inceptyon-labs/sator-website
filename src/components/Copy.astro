@@ -1,0 +1,45 @@
+---
+interface Props {
+  text: string;
+  label: string;
+}
+
+const { text, label } = Astro.props;
+---
+
+<div class="copy" data-copy={text}>
+  <code class="code" tabindex="0" role="region" aria-label={label}>{text}</code>
+  <button type="button" hidden>Copy</button>
+</div>
+
+<style>
+  .copy {
+    display: flex;
+    align-items: stretch;
+    max-width: 100%;
+    width: fit-content;
+    border-radius: .9rem;
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+  code { overflow-x: auto; white-space: nowrap; padding: .85rem 1rem; overflow-wrap: normal; scrollbar-width: thin; }
+  button { flex: none; padding: 0 1rem; font-size: .92rem; font-weight: 600; cursor: pointer; border-radius: 0 .9rem .9rem 0; }
+  button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+</style>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>("[data-copy]")) {
+    const button = box.querySelector("button")!;
+    button.hidden = false;
+    button.setAttribute("aria-live", "polite");
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(box.dataset.copy!);
+        button.textContent = "Copied";
+      } catch {
+        getSelection()?.selectAllChildren(box.querySelector("code")!);
+        button.textContent = "Press ⌘C";
+      }
+      setTimeout(() => (button.textContent = "Copy"), 2000);
+    });
+  }
+</script>

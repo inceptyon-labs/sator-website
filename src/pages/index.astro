@@ -1,0 +1,457 @@
+---
+import Base from "../layouts/Base.astro";
+import HomeScreen from "../components/HomeScreen.astro";
+import AppIcon from "../components/AppIcon.astro";
+import Copy from "../components/Copy.astro";
+import Shot from "../components/Shot.astro";
+import Unplug from "../components/Unplug.astro";
+import { Image } from "astro:assets";
+import icon from "../assets/icon.png";
+import editorLight from "../assets/editor-light.png";
+import editorDark from "../assets/editor-dark.png";
+import historyLight from "../assets/history-light.png";
+import historyDark from "../assets/history-dark.png";
+import release from "../data/release.json";
+import { brew, links, mcp } from "../data/links";
+import { changes, inFolders, startLayout } from "../scripts/layout";
+
+const example = changes(startLayout(2), inFolders(startLayout(2)));
+
+const sorts = [
+  { id: "name", label: "Sort by name" },
+  { id: "color", label: "Sort by color" },
+  { id: "folders", label: "Make folders" },
+];
+
+const rules = [
+  { app: "Orbit", when: "A new game", goes: "goes in the folder Play" },
+  { app: "Larder", when: "A new food app", goes: "goes in the folder Kitchen" },
+  { app: "Lantern", when: "Lantern", goes: "goes on page 1" },
+  { app: "Marble", when: "Any other app", goes: "goes in the App Library" },
+];
+
+const unused = [
+  { app: "Tumbler", opened: "not opened" },
+  { app: "Almanac", opened: "not opened" },
+  { app: "Clover", opened: "opened once" },
+  { app: "Inkwell", opened: "opened once" },
+  { app: "Fernway", opened: "opened twice" },
+];
+
+const questions = [
+  {
+    ask: "Do I need a jailbreak, or an app on my phone?",
+    answer: "Neither. Sator uses the same connection to the phone that Finder and Xcode use. You connect it to your Mac and tap Trust, once.",
+  },
+  {
+    ask: "Can it break my phone?",
+    answer: "It changes what's on your Home Screen, and deletes only the apps you put in To Delete. Before each change it saves the layout your phone has, so you can go back. Apple doesn't document the services Sator uses, so an iOS update can stop it working until Sator is updated.",
+  },
+  {
+    ask: "Does it work without a cable?",
+    answer: "Yes. Connect the cable once and choose Pair for Wi-Fi. After that, Sator finds your iPhone or iPad on your own network.",
+  },
+  {
+    ask: "Does it work with an iPad?",
+    answer: "Yes, with iPadOS 17 or later. Two things work only on an iPhone so far: leaving gaps between apps, and picking apps to delete by how much you use them.",
+  },
+  {
+    ask: "Do my widgets keep their settings?",
+    answer: "Widgets you leave alone do. One that you move or resize can lose its settings, and you may have to set it up again on the phone. Sator tells you before you apply.",
+  },
+  {
+    ask: "Will it run on an Intel Mac?",
+    answer: "No. Sator needs a Mac with Apple silicon and macOS 26 or later.",
+  },
+  {
+    ask: "What can Sator see on my phone?",
+    answer: "Your Home Screen and its picture, and the names, icons and list of your apps. If you sort by use, it also reads the app history that iCloud keeps on your Mac. It doesn't read photos, messages or files.",
+  },
+];
+---
+
+<Base
+  title="Sator: arrange your iPhone from your Mac"
+  description="A Mac app that opens your iPhone or iPad Home Screen on your Mac, over Wi-Fi or a cable. Drag, sort and file your apps, check the changes, then send them back to the phone."
+>
+  <section class="block-tile block-green hero">
+    <div class="hero-words">
+      <h1>Arrange your iPhone from your Mac</h1>
+      <p class="lede">Sator opens your Home Screen on your Mac, over Wi-Fi or a cable. Move and sort your apps there, check what changed, then send it back to the phone.</p>
+    </div>
+
+    <div class="hero-demo">
+      <div class="sorts" role="group" aria-label="Arrange the apps">
+        {sorts.map(({ id, label }) => (
+          <button type="button" data-arrange={id} aria-pressed="false" disabled>{label}</button>
+        ))}
+        <button type="button" class="again" data-arrange="start" aria-pressed="false" disabled>Start over</button>
+      </div>
+      <HomeScreen kind="hero" />
+      <p class="small status" data-status role="status">Try it. Drag any app. On a touch screen, hold it first.</p>
+      <noscript><p class="small status">Sorting and dragging here needs JavaScript.</p></noscript>
+    </div>
+
+    <div class="hero-get">
+      <a class="button" href={links.dmg}>Download for Mac</a>
+      <p class="small muted">
+        Works with iPhone and iPad. Free to plan a layout. Putting it on the phone takes a license, $14.99 once.
+        Needs macOS 26 on Apple silicon.
+      </p>
+    </div>
+  </section>
+
+  <section class="plain wireless">
+    <div class="wrap">
+      <Unplug>
+        <h2>Plug in once, then use Wi-Fi</h2>
+        <p class="lede muted">Pair your iPhone or iPad with the cable the first time. After that, Sator reads and arranges it over your own network.</p>
+        <p class="muted">It checks for changes every 30 minutes, even while the phone is locked, so your history keeps up by itself.</p>
+      </Unplug>
+    </div>
+  </section>
+
+  <section class="plain editor">
+    <div class="wrap">
+      <div class="split">
+        <h2>All your pages, side by side</h2>
+        <p class="lede muted">Connect your iPhone or iPad, and Sator reads every page, folder and widget into a draft. The phone doesn't change while you work on it.</p>
+      </div>
+      <figure>
+        <Shot light={editorLight} dark={editorDark} sizes="(width >= 90rem) 84rem, 92vw"
+          alt="Sator's editor with three Home Screen pages side by side, trays for parked apps and apps to delete below them, and the App Library on the right" />
+        <figcaption class="small muted">Sator with a made-up phone.</figcaption>
+      </figure>
+      <dl class="ways">
+        <div><dt>Drag</dt><dd>Move apps, folders, widgets or a whole page. Select several and move them together.</dd></div>
+        <div><dt>Sort</dt><dd>Order a page, or all of them, by name, color, App Store category or most used.</dd></div>
+        <div><dt>Ask</dt><dd>Type “most used apps on the first 2 pages and the rest in folders”. Apple Intelligence drafts it on your Mac.</dd></div>
+        <div><dt>Leave gaps</dt><dd>Drop an app on an empty spot on an iPhone page, and it stays there.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="block-tile block-ink review" data-review>
+    <div class="review-words">
+      <h2>Nothing reaches the phone until you apply it</h2>
+      <p class="lede muted">Sator shows every change first. Then it saves the layout your phone has, writes the new one, and reads it back to check.</p>
+    </div>
+    <div class="review-list">
+      <div class="review-head">
+        <h3 data-count>{example.length} changes</h3>
+        <p class="small muted" data-source>An example draft</p>
+      </div>
+      <ul data-changes>
+        {example.map(({ what, detail }) => <li><span>{what}</span><span>{detail}</span></li>)}
+      </ul>
+    </div>
+    <div class="review-run">
+      <ol class="steps">
+        <li data-step="waiting">Save the layout on the phone</li>
+        <li data-step="waiting">Write the new one</li>
+        <li data-step="waiting">Read it back and compare</li>
+      </ol>
+      <div class="controls">
+        <button class="button" type="button" data-apply>Apply</button>
+        <button class="button" type="button" data-undo hidden>Undo</button>
+        <label class="small"><input type="checkbox" data-wrong /> Make the phone get it wrong</label>
+      </div>
+      <p class="small result" data-result role="status"></p>
+    </div>
+    <div class="review-phone">
+      <HomeScreen kind="review" />
+      <p class="small muted">On the phone. This is a demonstration, and nothing is connected.</p>
+    </div>
+  </section>
+
+  <section class="plain history">
+    <div class="wrap history-grid">
+      <div>
+        <h2>Go back to any earlier layout</h2>
+        <p class="lede muted">Whenever your Home Screen changes, Sator keeps a copy and marks what's different. Open an old one, export it, or restore it.</p>
+        <p class="muted">Undoing your last apply is free, with or without a license.</p>
+      </div>
+      <figure>
+        <Shot light={historyLight} dark={historyDark} sizes="(width >= 64rem) 58vw, 92vw"
+          alt="Sator's history of an iPhone's layouts, with the apps that moved, arrived and left marked on the pages" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="plain rules">
+    <div class="wrap rules-grid">
+      <h2>New apps know where to go</h2>
+      <ul>
+        {rules.map(({ app, when, goes }) => (
+          <li><AppIcon name={app} /><p><strong>{when}</strong> {goes}</p></li>
+        ))}
+      </ul>
+      <p class="muted">You set the rules. When you install something, Sator lists it in the menu bar, and <strong>File New Apps</strong> drafts its place for you to check.</p>
+    </div>
+  </section>
+
+  <section class="block-tile block-cobalt ai">
+    <h2>Let your AI client do the dragging</h2>
+    <div class="ai-ask">
+      <p class="small muted">You could ask Claude:</p>
+      <blockquote>Put my cooking apps in one folder on page 2, and send every game to the App Library.</blockquote>
+    </div>
+    <div class="ai-facts">
+      <p>Claude, Codex and other MCP clients can read your Home Screen and edit a draft. They can't apply one. Only you can, in Sator's window.</p>
+      <p class="small muted">This is off until you turn on <strong>Allow AI clients</strong> in Settings. A client sends what it reads, icons included, to its AI provider.</p>
+    </div>
+    <div class="ai-set">
+      <p class="small muted">Add it to Claude Code:</p>
+      <Copy text={mcp} label="Command that adds Sator to Claude Code" />
+    </div>
+  </section>
+
+  <section class="block-tile block-vermilion delete">
+    <h2>“Delete my 20 least used apps”</h2>
+    <ul class="shelf" aria-label="An example of apps picked to delete">
+      {unused.map(({ app, opened }) => (
+        <li><AppIcon name={app} /><span>{app}</span><span class="opened">{opened}</span></li>
+      ))}
+    </ul>
+    <div class="delete-words">
+      <p class="lede">Type that on your Mac, and Sator lines up 20 apps with how often you opened each one. Drag out any you want to keep.</p>
+      <p>It leaves alone Apple's apps, the ones in your dock, and any it saw arrive in the last four weeks. Deleting an app deletes its data too, and nothing brings that back, so Sator asks once more before it does.</p>
+      <p class="small">Picking apps by use works on iPhone only. It needs Full Disk Access, and Siri turned on in iCloud settings on both your Mac and your iPhone.</p>
+    </div>
+  </section>
+
+  <section class="block-tile block-ivory price" id="price" data-straighten>
+    <h2>Plan for free. Pay once to apply.</h2>
+    <div class="plans">
+      <div>
+        <h3>Free</h3>
+        <ul>
+          <li>Read your Home Screens and edit drafts</li>
+          <li>Sorting, folders, Apple Intelligence and AI clients</li>
+          <li>History, export and nightly copies</li>
+          <li>Undo your last apply</li>
+        </ul>
+        <a class="button button-quiet" href={links.dmg}>Download for Mac</a>
+      </div>
+      <div>
+        <h3>$14.99, once</h3>
+        <ul>
+          <li>Put your layouts on your iPhone or iPad</li>
+          <li>Restore any earlier layout</li>
+          <li>Delete apps from the device</li>
+          <li>Use it on 3 Macs</li>
+        </ul>
+        <a class="button" href={links.buy}>Buy a license</a>
+      </div>
+    </div>
+    <p class="small muted">14-day refund. Polar sells the license and emails you the key. If you <a class="link" href={links.build}>build Sator from its source</a>, it needs no license.</p>
+  </section>
+
+  <section class="plain">
+    <div class="wrap faq">
+      <h2>Before you connect your phone</h2>
+      <div>
+        {questions.map(({ ask, answer }) => (
+          <details>
+            <summary>{ask}</summary>
+            <p class="muted">{answer}</p>
+          </details>
+        ))}
+        <p class="more"><a class="link" href="/support/">Get help with a problem</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="get">
+    <Image src={icon} alt="Sator's icon: a grid of gray app tiles, with the five letters of its name in colored tiles across the middle, the last one crooked" width={220} height={220} densities={[1, 2]} />
+    <h2>Put your phone in order</h2>
+    <a class="button" href={links.dmg}>Download for Mac</a>
+    <p class="small muted">Version {release.version}, {release.megabytes} MB. It keeps itself up to date.</p>
+    <p class="small muted">Or with Homebrew:</p>
+    <Copy text={brew} label="Homebrew command that installs Sator" />
+    <p class="small muted">macOS 26 or later on Apple silicon. iOS or iPadOS 17 or later.</p>
+  </section>
+</Base>
+
+<script>
+  import "../scripts/review";
+  import { animate, inView } from "motion";
+
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const tile = document.querySelector<HTMLElement>("[data-straighten]")!;
+  // It's put straight as it comes into view.
+  if (!still.matches && tile.getBoundingClientRect().top > innerHeight) {
+    const angle = innerWidth < 768 ? -1.2 : -2.4;
+    tile.style.rotate = `${angle}deg`;
+    inView(tile, () => {
+      animate(angle, 0, { type: "spring", visualDuration: 0.6, bounce: 0.35, delay: 0.15, onUpdate: (angle) => (tile.style.rotate = `${angle}deg`) });
+    }, { amount: 0.35 });
+  }
+</script>
+
+<style>
+  .hero {
+    display: grid;
+    gap: 1.75rem clamp(2rem, 5vw, 6rem);
+    padding-block: clamp(1.75rem, 3.4vw, 3.25rem);
+  }
+  .hero-words .lede { margin-top: 1.25rem; max-width: 30rem; }
+  .hero-get { display: grid; gap: .9rem; justify-items: start; max-width: 25rem; }
+  .hero-demo { display: grid; gap: .9rem; min-width: 0; }
+  .sorts { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .sorts button {
+    padding: .55rem .85rem;
+    border-radius: .8rem;
+    font-size: .92rem;
+    font-weight: 560;
+    background: rgb(255 255 255 / .12);
+    cursor: pointer;
+  }
+  .sorts button:hover { background: rgb(255 255 255 / .22); }
+  .sorts button[aria-pressed="true"] { background: #f4f0e8; color: #121317; }
+  .sorts .again { background: none; }
+  .status { color: var(--muted); min-height: 1.5em; }
+  @media (width < 64rem) {
+    .hero-get { order: 1; }
+    .hero-demo { order: 2; width: 100%; max-width: 26rem; margin-inline: auto; }
+    .sorts { justify-content: center; }
+    .status { text-align: center; }
+  }
+  @media (width >= 64rem) {
+    .hero {
+      grid-template: "words demo" auto "get demo" 1fr / minmax(0, 5fr) minmax(0, 8fr);
+      min-height: calc(100svh - 6rem);
+    }
+    .hero-words { grid-area: words; }
+    .hero-get { grid-area: get; align-self: end; }
+    .hero-demo { grid-area: demo; align-self: center; justify-self: end; width: 100%; max-width: max(34rem, calc((100svh - 17rem) * 1.29)); }
+  }
+
+  .wireless p { margin-top: 1.25rem; max-width: 32rem; }
+  .editor { padding-top: 0; }
+
+  .split { display: grid; gap: 1.25rem 4rem; align-items: end; }
+  figure { margin-top: clamp(2rem, 4vw, 3.5rem); }
+  figcaption { margin-top: .9rem; }
+  .ways { display: grid; gap: 1.75rem 3rem; margin-top: clamp(2rem, 4vw, 3.5rem); }
+  .ways dt { font-family: "Jost", system-ui, sans-serif; font-size: 1.5rem; font-weight: 520; line-height: 1.2; }
+  .ways dd { color: var(--muted); margin-top: .3rem; max-width: 30rem; }
+  @media (width >= 48rem) {
+    .ways { grid-template-columns: 1fr 1fr; }
+    .split { grid-template-columns: 6fr 5fr; }
+  }
+  @media (width >= 75rem) { .ways { grid-template-columns: 5fr 5fr 7fr 5fr; } }
+
+  .review { display: grid; gap: 2.5rem clamp(2.5rem, 6vw, 7rem); }
+  .review-words .lede { margin-top: 1.25rem; max-width: 40rem; }
+  .review-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .25rem 1rem; }
+  .review-list ul { margin-top: .75rem; }
+  .review-list ul :global(li) { display: flex; justify-content: space-between; gap: 1rem; padding: .5rem 0; border-top: 1px solid var(--line); font-size: .95rem; }
+  .review-list ul :global(li span:last-child:not(:first-child)) { color: var(--muted); text-align: right; }
+  .steps { display: grid; gap: .5rem; }
+  .steps li { display: flex; align-items: center; gap: .7rem; color: var(--muted); }
+  .steps li::before {
+    content: "";
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    border-radius: 24%;
+    box-shadow: inset 0 0 0 2px #6d727c;
+    transition: background-color .2s, transform .2s;
+  }
+  .steps li:not([data-step="waiting"]) { color: inherit; }
+  .steps li[data-step="running"]::before { transform: rotate(14deg); background: #6d727c; }
+  .steps li[data-step="done"]::before { background: #2fae7c; box-shadow: none; }
+  .steps li[data-step="failed"]::before { background: var(--vermilion); box-shadow: none; transform: rotate(14deg); }
+  .steps li[data-step="done"]::after { content: "done"; margin-left: auto; font-size: .9rem; color: #7fd6b0; }
+  .steps li[data-step="failed"]::after { content: "doesn't match"; margin-left: auto; font-size: .9rem; color: #ff9b80; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.75rem; }
+  .controls .button { min-width: 7.5rem; }
+  .controls [hidden] { display: none; }
+  .controls label { display: flex; align-items: center; gap: .6rem; min-height: 2.75rem; cursor: pointer; }
+  .controls input { width: 1.15rem; height: 1.15rem; accent-color: var(--vermilion); }
+  .review:not([data-live]) :is(.controls, .review-phone p) { visibility: hidden; }
+  .result { min-height: 3em; margin-top: 1rem; }
+  .review-phone { max-width: 34rem; width: 100%; }
+  .review-phone p { margin-top: 1rem; }
+  @media (width < 64rem) {
+    .review-phone { max-width: 14rem; margin-inline: auto; }
+    .review-run { order: 1; }
+  }
+  @media (width >= 64rem) {
+    .review { grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); row-gap: 2rem; padding-block: 5rem; }
+    .review-words h2 { font-size: clamp(2.1rem, 1.25rem + 2.4vw, 3.5rem); }
+    .review-list ul { min-height: 18.5rem; }
+    .review-phone { grid-area: 1 / 2 / 4 / 3; align-self: center; justify-self: end; max-width: 40rem; }
+  }
+
+  .history-grid { display: grid; gap: 1rem clamp(2rem, 5vw, 5rem); align-items: center; }
+  .history-grid p { margin-top: 1.25rem; max-width: 32rem; }
+  @media (width >= 64rem) {
+    .history-grid { grid-template-columns: 4fr 7fr; }
+    .history-grid figure { margin: 0; }
+  }
+
+  .rules { padding-top: 0; }
+  .rules ul { display: grid; gap: 1.1rem; }
+  .rules li { display: flex; align-items: center; gap: 1.1rem; font-size: clamp(1.1rem, 1rem + .7vw, 1.6rem); line-height: 1.25; }
+  .rules li :global(.icon) { width: clamp(2.9rem, 4vw, 3.75rem); flex: none; }
+  .rules strong { font-weight: 640; }
+  .rules-grid { display: grid; gap: 2rem clamp(2rem, 6vw, 7rem); }
+  .rules-grid > p { max-width: 30rem; }
+  @media (width >= 64rem) {
+    .rules-grid { grid-template-columns: 7fr 5fr; grid-template-rows: auto 1fr; }
+    .rules-grid ul { grid-row: 1 / 3; }
+    .rules-grid h2 { grid-column: 2; }
+    .rules-grid > p { grid-column: 2; }
+  }
+
+  .ai { display: grid; gap: 2rem clamp(2rem, 6vw, 7rem); }
+  .ai h2 { max-width: 46rem; }
+  .ai blockquote { margin-top: .6rem; font-family: "Jost", system-ui, sans-serif; font-size: clamp(1.45rem, 1.1rem + 1.7vw, 2.5rem); line-height: 1.2; text-wrap: balance; }
+  .ai-facts { display: grid; gap: 1rem; max-width: 34rem; }
+  .ai-set { min-width: 0; }
+  .ai-set p { margin-bottom: .6rem; }
+  @media (width >= 64rem) {
+    .ai { grid-template-columns: 7fr 5fr; }
+    .ai h2, .ai-set { grid-column: 1 / -1; }
+  }
+
+  .delete { margin-top: clamp(.5rem, 1vw, 1rem); display: grid; gap: 2.5rem clamp(2rem, 6vw, 7rem); }
+  .delete h2 { font-size: clamp(2.7rem, 1rem + 7.4vw, 8.25rem); line-height: .96; }
+  .shelf { display: flex; flex-wrap: wrap; gap: 1.25rem 1rem; align-content: start; align-items: start; }
+  .shelf li { width: 5.7rem; display: grid; justify-items: center; text-align: center; font-size: .9rem; font-weight: 600; line-height: 1.3; }
+  .shelf :global(.icon) { width: 4.2rem; margin-bottom: .45rem; }
+  .opened { font-weight: 450; white-space: nowrap; }
+  .delete-words { display: grid; gap: 1rem; max-width: 40rem; }
+  @media (width >= 80rem) {
+    .shelf { flex-wrap: nowrap; column-gap: .75rem; }
+    .delete { grid-template-columns: 1fr 1fr; }
+    .delete h2 { grid-column: 1 / -1; }
+  }
+
+  .price { margin-top: clamp(4.5rem, 9vw, 8rem); }
+  .plans { display: grid; gap: 2.5rem clamp(2.5rem, 8vw, 9rem); margin-top: clamp(2rem, 4vw, 3.5rem); }
+  .plans h3 { font-size: clamp(1.7rem, 1.3rem + 1.5vw, 2.6rem); font-weight: 480; }
+  .plans ul { margin: 1rem 0 1.75rem; display: grid; }
+  .plans li { padding: .6rem 0; border-top: 1px solid var(--line); }
+  .price > p { margin-top: 2rem; max-width: 40rem; }
+  @media (width >= 48rem) { .plans { grid-template-columns: 1fr 1fr; } }
+
+  .faq { display: grid; gap: 2rem 5rem; }
+  details { border-top: 1px solid var(--line); }
+  details:last-of-type { border-bottom: 1px solid var(--line); }
+  summary { padding: 1.05rem 2.5rem 1.05rem 0; font-weight: 600; font-size: 1.08rem; cursor: pointer; list-style: none; position: relative; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ""; position: absolute; right: .3rem; top: 1.5rem; width: .85rem; height: .85rem; border-radius: 24%; background: var(--muted); transition: transform .2s, background-color .2s; }
+  details[open] summary::after { transform: rotate(14deg); background: var(--vermilion); }
+  details p { padding-bottom: 1.3rem; max-width: 40rem; }
+  .more { margin-top: 1.5rem; }
+  @media (width >= 64rem) { .faq { grid-template-columns: 5fr 7fr; } }
+
+  .get { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: .9rem; padding: 0 var(--side) clamp(2rem, 5vw, 4rem); }
+  .get :global(img) { width: clamp(8rem, 15vw, 13rem); height: auto; }
+  @media (prefers-color-scheme: dark) { .get :global(img) { filter: drop-shadow(0 0 1px rgb(255 255 255 / .45)); } }
+  .get h2 { margin: 1rem 0 .5rem; }
+  .get :global(.copy) { text-align: left; }
+</style>

@@ -1,0 +1,19 @@
+# Sator
+
+> A Mac menu bar app that arranges an iPhone or iPad Home Screen over a cable or Wi-Fi. It shows every change before anything reaches the device, saves the old layout first, and reads the new one back to check it.
+
+- Works over Wi-Fi after pairing once with a cable, and can read a locked device.
+- Needs a Mac with Apple silicon on macOS 26 or later, and iOS or iPadOS 17 or later.
+- Free: reading Home Screens, editing drafts, sorting, folders, history, export, and undoing the last apply.
+- A license ($14.99 once, 3 Macs, 14-day refund) is needed to put a layout on a device, restore an older one, or delete apps. A copy built from source needs no license.
+- The source code is under the AGPL-3.0.
+- Install: `brew install --cask inceptyon-labs/tap/sator`
+- MCP clients can read Home Screens and edit a draft after the user turns on "Allow AI clients". They can't apply one.
+- Sator uses Apple services that Apple doesn't document. It isn't made or endorsed by Apple.
+
+## Pages
+
+- [Features and limits](https://sator.inceptyon.io/features/)
+- [Support](https://sator.inceptyon.io/support/)
+- [Privacy](https://sator.inceptyon.io/privacy/)
+- [Source code](https://github.com/inceptyon-labs/sator)
