@@ -21,11 +21,13 @@ git config core.hooksPath .githooks
 
 ## After a Sator release
 
+Sator's release script updates the version and download link here and pushes them. Cloudflare Pages builds and deploys every push to `main`. If that step failed, do it by hand, then commit and push:
+
 ```bash
 npm run sync-release
 ```
 
-This writes the latest release's version, size and download link to `src/data/release.json`. Commit and push it. Cloudflare Pages builds and deploys every push to `main`.
+This writes the latest release's version, size and download link to `src/data/release.json`.
 
 ## What's where
 
